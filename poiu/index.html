@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Airplane Booking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-image: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-top: 10px;
+        }
+        input, select {
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1> Stephen Online Airplane Booking System</h1>
+
+    </header>
+    <div class="container">
+        <h2>Search Flights</h2>
+        <form id="bookingForm">
+            <label for="from">From:</label>
+            <select id="from" name="from" required>
+                <option value="">Select Country</option>
+                <option value="USA">USA</option>
+                <option value="Canada">Canada</option>
+                <option value="UK">United Kingdom</option>
+                <option value="Germany">Germany</option>
+                <option value="France">France</option>
+                <option value="Japan">Japan</option>
+                <option value="Australia">Australia</option>
+                <option value="India">India</option>
+                <option value="China">China</option>
+                <option value="Brazil">Brazil</option>
+                <option value="Mexico">Mexico</option>
+                <option value="Italy">Italy</option>
+                <option value="Spain">Spain</option>
+                <option value="Netherlands">Netherlands</option>
+            </select>
+            
+
+
+            <label for="to">To:</label>
+            <input type="text" id="to" name="to" placeholder="Arrival City" required>
+
+            <label for="departure">Departure Date:</label>
+            <input type="date" id="departure" name="departure" required>
+
+            <label for="return">Return Date (optional):</label>
+            <input type="date" id="return" name="return">
+
+            <label for="passengers">Number of Passengers:</label>
+            <select id="passengers" name="passengers">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+
+            <button type="submit">Search Flights</button>
+        </form>
+
+
+        <div id="results" style="margin-top: 20px; display: none;">
+            <h3>Available Flights</h3>
+            <p id="flightInfo">Sample Flight: New York to Los Angeles - $299 - 5 hours</p>
+            <button id="bookBtn">Book This Flight</button>
+        </div>
+
+        <div id="passengerForm" style="margin-top: 20px; display: none;">
+            <h3>Passenger Details</h3>
+            <form id="detailsForm">
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+
+                <label for="phone">Phone:</label>
+                <input type="tel" id="phone" name="phone" required>
+
+                <button type="submit"><a href="pay.html">Make Your Payment</a> </button>
+            </form>
+            
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const origin = document.getElementById('from').value;
+            const destination = document.getElementById('to').value;
+            const date = document.getElementById('departure').value;
+            const passengers = document.getElementById('passengers').value;
+            
+            // Generate dynamic flight info based on selections
+            let flightInfo = '';
+            let price = 299;
+            let duration = '5 hours';
+            
+            // Adjust price and duration based on route (simplified logic)
+            if (origin === 'USA' && destination.toLowerCase().includes('los angeles')) {
+                flightInfo = `Flight: ${origin} to ${destination} - $${price} - ${duration}`;
+            } else if (origin === 'Canada' && destination.toLowerCase().includes('toronto')) {
+                price = 199;
+                duration = '2 hours';
+                flightInfo = `Flight: ${origin} to ${destination} - $${price} - ${duration}`;
+            } else if (origin === 'UK' && destination.toLowerCase().includes('london')) {
+                price = 399;
+                duration = '7 hours';
+                flightInfo = `Flight: ${origin} to ${destination} - $${price} - ${duration}`;
+            } else {
+                // Default for other routes
+                flightInfo = `Flight: ${origin} to ${destination} - $${price} - ${duration}`;
+            }
+            
+            // Add passenger info
+            flightInfo += ` - ${passengers} passenger(s)`;
+            
+            // Add date if provided
+            if (date) {
+                flightInfo += ` on ${date}`;
+            }
+            
+            document.getElementById('flightInfo').textContent = flightInfo;
+            document.getElementById('results').style.display = 'block';
+        });
+
+        document.getElementById('bookBtn').addEventListener('click', function() {
+            document.getElementById('passengerForm').style.display = 'block';
+        });
+
+        document.getElementById('detailsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Booking confirmed! (This is a demo)');
+        });
+    </script>
+</body>
+</html

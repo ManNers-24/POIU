@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - IT Learning Hub</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        #course-info {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        #card-element {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #card-errors {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Complete Your Purchase</h1>
+    <div id="course-info"></div>
+    <form id="payment-form">
+        <div id="card-element"><!--Stripe.js injects the Card Element--></div>
+        <button id="submit">Pay</button>
+        <div id="card-errors" role="alert"></div>
+    </form>
+    <script>
+        const stripe = Stripe('pk_test_your_stripe_publishable_key_here'); // Replace with your publishable key
+        const elements = stripe.elements();
+        const card = elements.create('card');
+        card.mount('#card-element');
+        const urlParams = new URLSearchParams(window.location.search);
+        const course = urlParams.get('course');
+        let amount = 0;
+        if (course === 'html') amount = 1000; // $10.00
+        else if (course === 'css') amount = 1500; // $15.00
+        else if (course === 'js') amount = 2000; // $20.00
+        else if (course === 'python') amount = 2500; // $25.00
+        document.getElementById('course-info').innerHTML = `<p>Purchasing ${course} course for $${amount/100}</p>`;
+        // Fetch client secret
+        fetch('/api/create-payment-intent', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ amount }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            window.clientSecret = data.clientSecret;
+        });
+        const form = document.getElementById('payment-form');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!window.clientSecret) {
+                alert('Payment not ready, please wait.');
+                return;
+            }
+            const {error} = await stripe.confirmCardPayment(window.clientSecret, {
+                payment_method: {
+                    card: card,
+                    billing_details: {
+                        name: 'Customer Name',
+                    },
+                }
+            });
+            if (error) {
+                document.getElementById('card-errors').textContent = error.message;
+            } else {
+                // Payment succeeded
+                alert('Payment successful!');
+                window.location.href = 'trio.html';
+            }
+        });
+    </script>
+</body>
+</html>
